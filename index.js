@@ -13,12 +13,14 @@ app.post("/api/products", (req, res) => {
   const {
     name,
     description,
+    brand,
     material,
     manufactured_country,
     expiry_date,
     weight,
     color,
     price,
+    quantity,
   } = req.body;
 
   if (
@@ -162,7 +164,7 @@ app.put("/api/products/:id", (req, res) => {
   if (expiry_date !== undefined) {
     if (
       typeof expiry_date !== "string" ||
-      Number.isNana(Date.parse(expiry_date))
+      Number.isNaN(Date.parse(expiry_date))
     ) {
       return res.status(400).json({
         message: "expiry_date must be a date",
@@ -210,11 +212,30 @@ app.put("/api/products/:id", (req, res) => {
     }
     product.quantity = quantity;
   }
+  res.status(200).json({
+    message: "Product updated successfully",
+    product,
+  });
 });
 
-res.status(200).json({
-  message: "Product updated successfully",
-  product,
+//delete a product
+app.delete("/api/products/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  const productIndex = products.findIndex((p) => p.id === id);
+
+  if (productIndex === -1) {
+    return res.status(404).json({
+      message: "Product not found",
+    });
+  }
+
+  const deletedProduct = products.splice(productIndex, 1)[0];
+
+  res.status(200).json({
+    message: "Product deleted successfully",
+    product: deletedProduct,
+  });
 });
 
 const PORT = 3000;
